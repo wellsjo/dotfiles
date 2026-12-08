@@ -13,4 +13,11 @@ brew "icdiff"      # `gd` alias
 brew "pure"        # zsh prompt
 brew "gitleaks"    # pre-commit secret scan for this repo
 
+# Tools coding agents rely on
+brew "gh"          # PRs, issues and CI from the command line; needs `gh auth login` once
+brew "jq"          # read and edit JSON
+brew "fd"          # fast file search
+brew "shellcheck"  # lint the shell scripts in this repo
+brew "mise"        # per-project language toolchains (node, python, go, ...)
+
 cask "font-monaspace-nerd-font"   # MonaspaceNe Nerd Font Mono
