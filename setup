@@ -1,198 +1,265 @@
 #!/usr/bin/env bash
+#
+# Sets up this machine from the dotfiles repo. Safe to re-run: every step
+# checks before it acts, and existing files are backed up before replacement.
 
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 force=false
-
-mode="baseline"
+mode="full"
+apply_macos=false
+install_apps=false
 
 usage() {
   cat <<'EOF'
-Usage: ./setup [--force] [--full|--wells] [--help]
+Usage: ./setup [options]
+
+With no options on macOS or WSL, installs everything: Homebrew packages
+(macOS), oh-my-zsh, pure, and links zsh, git, vim and tmux config.
 
 Options:
-  --force   Replace managed files without prompting
-  --full    Install Wells personal shell/git config in addition to the baseline
-  --wells   Alias for --full
-  --help    Show this help message
+  --minimal  Only link vim, tmux and the global gitignore. Nothing installed,
+             shell and git config untouched. Good for trying the setup out.
+             (Generic Linux always uses this.)
+  --macos    Also apply macOS settings from macos/defaults.sh
+  --apps     Also install GUI apps from Brewfile.apps, if it exists
+  --force    Replace existing files without prompting (they're still backed up)
+  --help     Show this message
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --force)
-      force=true
-      ;;
-    --full|--wells)
-      mode="full"
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "Unknown option: $1" >&2
-      usage >&2
-      exit 2
-      ;;
+    --force) force=true ;;
+    --minimal) mode="minimal" ;;
+    --full|--wells) mode="full" ;;   # old flags; full is now the default
+    --macos) apply_macos=true ;;
+    --apps) install_apps=true ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
   shift
 done
 
-if [[ ! -e "${script_dir}/$(basename "$0")" ]]; then
-  echo "Script directory could not be resolved. Aborting." >&2
-  exit 2
-fi
+step() { printf '\n\033[36m==> %s\033[0m\n' "$*"; }
+warn() { printf '\033[33mwarning:\033[0m %s\n' "$*" >&2; }
 
-backup_path() {
-  local target="$1"
-  local timestamp
-  timestamp="$(date +%Y%m%d-%H%M%S)"
-  echo "${target}.backup.${timestamp}"
-}
-
-confirm_replace() {
-  local target="$1"
-
-  if [[ "$force" == true ]]; then
-    return 0
-  fi
-
-  read -r -p "Replace ${target}? [y/N] " reply
-  [[ "$reply" =~ ^[Yy]$ ]]
-}
-
-symlink() {
-  local source="$1"
-  local target="$2"
-  local backup
-  local current_target
-
-  mkdir -p "$(dirname "$target")"
-
-  if [[ -L "$target" ]]; then
-    current_target="$(readlink "$target")"
-    if [[ "$current_target" == "$source" ]]; then
-      echo "$target already points to $source"
-      return 0
-    fi
-  fi
-
-  if [[ -e "$target" || -L "$target" ]]; then
-    if ! confirm_replace "$target"; then
-      echo "Skipping $target"
-      return 0
-    fi
-
-    backup="$(backup_path "$target")"
-    mv "$target" "$backup"
-    echo "$target --> $backup"
-  fi
-
-  ln -s "$source" "$target"
-  echo "$source --> $target"
-}
-
-install_pure_prompt() {
-  if command -v npm >/dev/null 2>&1; then
-    npm install --global pure-prompt
-  else
-    echo "Skipping pure-prompt install: npm not found"
-  fi
-}
-
-setup_vim() {
-  symlink "${script_dir}/vimrc" "${HOME}/.vimrc"
-  symlink "${script_dir}/vim" "${HOME}/.vim"
-
-  if command -v vim >/dev/null 2>&1; then
-    echo "Vim config linked. Run 'vim +PlugInstall +qall' when you're ready to install plugins."
-  else
-    echo "Skipping Vim plugin guidance: vim not found"
-  fi
-}
-
-setup_tmux() {
-  symlink "${script_dir}/tmux/tmux.conf" "${HOME}/.tmux.conf"
-
-  if ! command -v git >/dev/null 2>&1; then
-    echo "Skipping TPM install: git not found"
-    return 0
-  fi
-
-  mkdir -p "${HOME}/.tmux/plugins"
-  if [[ ! -d "${HOME}/.tmux/plugins/tpm/.git" ]]; then
-    git clone https://github.com/tmux-plugins/tpm "${HOME}/.tmux/plugins/tpm"
-  else
-    git -C "${HOME}/.tmux/plugins/tpm" pull --ff-only
-  fi
-
-  echo "TPM installed. Start tmux and press prefix + I to install tmux plugins."
-}
+is_macos() { [[ "$(uname -s)" == Darwin ]]; }
 
 is_confident_wsl() {
   [[ -n "${WSL_DISTRO_NAME:-}" || -n "${WSL_INTEROP:-}" ]] && return 0
   [[ -r /proc/sys/kernel/osrelease ]] && grep -qiE '(microsoft|wsl)' /proc/sys/kernel/osrelease
 }
 
-supports_full_personal_config() {
-  case "$(uname -s)" in
-    Darwin)
-      return 0
-      ;;
-    Linux)
-      is_confident_wsl
-      return
-      ;;
-    *)
-      return 1
-      ;;
-  esac
+is_interactive() { [[ -t 0 && -t 1 ]]; }
+
+if [[ "$mode" == full ]] && ! is_macos && ! is_confident_wsl; then
+  warn "Full setup supports macOS and WSL only; using --minimal on this system."
+  mode="minimal"
+fi
+
+if [[ "$apply_macos" == true ]] && ! is_macos; then
+  warn "--macos ignored: not on macOS."
+  apply_macos=false
+fi
+
+# ---- Symlinks ----------------------------------------------------------------
+
+confirm_replace() {
+  [[ "$force" == true ]] && return 0
+  is_interactive || return 1
+  local reply
+  read -r -p "Replace $1? (it will be backed up) [y/N] " reply
+  [[ "$reply" =~ ^[Yy]$ ]]
 }
 
-setup_git() {
-  symlink "${script_dir}/gitignore_global" "${HOME}/.gitignore_global"
+symlink() {
+  local source="$1" target="$2" backup
 
-  if [[ "$mode" == "full" ]]; then
-    if supports_full_personal_config; then
-      symlink "${script_dir}/gitconfig" "${HOME}/.gitconfig"
+  mkdir -p "$(dirname "$target")"
+
+  if [[ -L "$target" && "$(readlink "$target")" == "$source" ]]; then
+    echo "ok        $target"
+    return 0
+  fi
+
+  if [[ -e "$target" || -L "$target" ]]; then
+    if ! confirm_replace "$target"; then
+      echo "skipped   $target (exists; rerun with --force to replace)"
+      return 0
+    fi
+    backup="${target}.backup.$(date +%Y%m%d-%H%M%S)"
+    mv "$target" "$backup"
+    echo "backed up $target -> $backup"
+  fi
+
+  ln -s "$source" "$target"
+  echo "linked    $target -> $source"
+}
+
+# ---- Dependencies ------------------------------------------------------------
+
+ensure_homebrew() {
+  if ! xcode-select -p >/dev/null 2>&1; then
+    echo "The Xcode Command Line Tools are required. Starting their installer..."
+    xcode-select --install || true
+    echo "Re-run ./setup once the Command Line Tools have finished installing."
+    exit 1
+  fi
+
+  if ! command -v brew >/dev/null 2>&1; then
+    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+      [[ -x "$b" ]] && eval "$("$b" shellenv)" && break
+    done
+  fi
+
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "Homebrew is not installed. Running the official installer (it will ask for your password)..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+      [[ -x "$b" ]] && eval "$("$b" shellenv)" && break
+    done
+  fi
+}
+
+install_packages() {
+  step "Homebrew packages"
+  ensure_homebrew
+  brew bundle --file="${script_dir}/Brewfile"
+
+  if [[ "$install_apps" == true ]]; then
+    if [[ -f "${script_dir}/Brewfile.apps" ]]; then
+      brew bundle --file="${script_dir}/Brewfile.apps"
     else
-      echo "Skipping git config: full mode only installs personal config on macOS or confident WSL"
+      warn "--apps given but there is no Brewfile.apps yet (see AGENTS.md)."
     fi
   fi
 }
 
-setup_zsh() {
-  local zsh_source=""
+install_shell_tools() {
+  step "oh-my-zsh and pure"
+  if [[ -f "${HOME}/.oh-my-zsh/oh-my-zsh.sh" ]]; then
+    echo "ok        ~/.oh-my-zsh"
+  else
+    git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "${HOME}/.oh-my-zsh"
+  fi
 
-  case "$(uname -s)" in
-    Darwin)
-      zsh_source="${script_dir}/zshrc"
-      ;;
-    Linux)
-      if is_confident_wsl; then
-        zsh_source="${script_dir}/wsl/zshrc"
-      else
-        echo "Skipping zsh config: full mode only installs shell config on macOS or confident WSL"
-        return 1
-      fi
-      ;;
-    *)
-      echo "Skipping zsh config: unsupported platform for Wells shell setup"
-      return 1
-      ;;
-  esac
-
-  symlink "${zsh_source}" "${HOME}/.zshrc"
+  # On macOS pure comes from the Brewfile. Elsewhere, clone it.
+  if ! is_macos; then
+    if [[ -d "${HOME}/.zsh/pure/.git" ]]; then
+      echo "ok        ~/.zsh/pure"
+    else
+      mkdir -p "${HOME}/.zsh"
+      git clone --depth=1 https://github.com/sindresorhus/pure.git "${HOME}/.zsh/pure"
+    fi
+  fi
 }
 
-setup_vim
-setup_git
-setup_tmux
-
-if [[ "$mode" == "full" ]]; then
-  if setup_zsh; then
-    install_pure_prompt
+install_tpm() {
+  if ! command -v git >/dev/null 2>&1; then
+    warn "Skipping tmux plugin manager: git not found"
+    return 0
   fi
+  if [[ -d "${HOME}/.tmux/plugins/tpm/.git" ]]; then
+    echo "ok        ~/.tmux/plugins/tpm"
+  else
+    mkdir -p "${HOME}/.tmux/plugins"
+    git clone --depth=1 https://github.com/tmux-plugins/tpm "${HOME}/.tmux/plugins/tpm"
+  fi
+}
+
+# ---- Personal, machine-local files (never in the repo) -----------------------
+
+setup_identity() {
+  step "Git identity (~/.gitconfig.local)"
+  local local_config="${HOME}/.gitconfig.local" name email
+
+  if git config --file "$local_config" user.email >/dev/null 2>&1; then
+    echo "ok        $(git config --file "$local_config" user.name) <$(git config --file "$local_config" user.email)>"
+    return 0
+  fi
+
+  if ! is_interactive; then
+    warn "No git identity set. Run: git config --file ~/.gitconfig.local user.name \"Your Name\" && git config --file ~/.gitconfig.local user.email you@example.com"
+    return 0
+  fi
+
+  name="$(git config --global user.name 2>/dev/null || true)"
+  email="$(git config --global user.email 2>/dev/null || true)"
+  read -r -p "Git name${name:+ [$name]}: " reply_name
+  read -r -p "Git email${email:+ [$email]}: " reply_email
+  name="${reply_name:-$name}"
+  email="${reply_email:-$email}"
+
+  if [[ -n "$name" && -n "$email" ]]; then
+    git config --file "$local_config" user.name "$name"
+    git config --file "$local_config" user.email "$email"
+    echo "wrote     $local_config"
+  else
+    warn "Skipped: name and email are both needed."
+  fi
+}
+
+setup_localprofile() {
+  if [[ ! -e "${HOME}/.localprofile" ]]; then
+    cat > "${HOME}/.localprofile" <<'EOF'
+# Machine-local shell settings: aliases, exports, secrets, work-only config.
+# Sourced last by ~/.zshrc. Not part of the dotfiles repo; never commit this.
+EOF
+    echo "created   ~/.localprofile"
+  fi
+}
+
+setup_repo_hooks() {
+  # Pre-commit check that stops personal info or secrets entering this repo.
+  if [[ -d "${script_dir}/.git" ]]; then
+    git -C "$script_dir" config core.hooksPath .githooks
+  fi
+}
+
+# ---- Run ---------------------------------------------------------------------
+
+if [[ "$mode" == full ]]; then
+  is_macos && install_packages
+  install_shell_tools
 fi
+
+step "Linking config"
+symlink "${script_dir}/vimrc" "${HOME}/.vimrc"
+symlink "${script_dir}/vim" "${HOME}/.vim"
+symlink "${script_dir}/tmux/tmux.conf" "${HOME}/.tmux.conf"
+symlink "${script_dir}/gitignore_global" "${HOME}/.gitignore_global"
+if [[ "$mode" == full ]]; then
+  symlink "${script_dir}/zshrc" "${HOME}/.zshrc"
+  symlink "${script_dir}/zprofile" "${HOME}/.zprofile"
+  symlink "${script_dir}/gitconfig" "${HOME}/.gitconfig"
+fi
+
+step "tmux plugin manager"
+install_tpm
+
+if [[ "$mode" == full ]]; then
+  setup_identity
+  setup_localprofile
+fi
+setup_repo_hooks
+
+if [[ "$apply_macos" == true ]]; then
+  step "macOS settings"
+  bash "${script_dir}/macos/defaults.sh"
+fi
+
+step "Checking the result"
+bash "${script_dir}/bin/doctor" --mode "$mode" || true
+
+cat <<'EOF'
+
+Remaining steps that can't be scripted:
+  - vim plugins:   vim +PlugInstall +qall
+  - tmux plugins:  start tmux, press prefix + I
+  - Open Rectangle once and allow it under Accessibility in System Settings
+  - Set your terminal font to "MonaspaceNe Nerd Font Mono"
+  - SSH key for GitHub, if this machine doesn't have one: see README.md
+  - Open a new terminal to load the shell config
+EOF

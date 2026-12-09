@@ -1,3 +1,8 @@
+# Shared git config. No identity here: `./setup` writes your name and email
+# to ~/.gitconfig.local, which is included at the bottom and never committed.
+
+[core]
+	excludesfile = ~/.gitignore_global
 [alias]
 	co = checkout
 	br = branch
@@ -6,8 +11,10 @@
 	options = --highlight --line-numbers
 [pager]
 	branch = false
+# Push to GitHub over SSH, but clone/fetch over HTTPS so a brand-new machine
+# without an SSH key can still clone plugins (TPM, vim-plug, Homebrew taps).
 [url "git@github.com:"]
-	insteadOf = https://github.com/
+	pushInsteadOf = https://github.com/
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
@@ -15,3 +22,7 @@
 	required = true
 [init]
 	defaultBranch = master
+
+# Machine-local identity and overrides (keep last so it wins).
+[include]
+	path = ~/.gitconfig.local

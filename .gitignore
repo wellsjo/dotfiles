@@ -1,4 +1,5 @@
 vim/.swap
 vim/.undo
+vim/.backup
 vim/plugged
 .DS_Store

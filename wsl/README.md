@@ -1,70 +1,33 @@
-# WSL Setup Instructions
+# WSL
 
-1. Clone the repo
+`./setup` detects WSL and installs the same shell, git, vim and tmux config
+as on macOS. It clones oh-my-zsh and pure itself, but it doesn't install
+system packages, so do that first.
 
-```bash
-git clone git@github.com:wellsjo/dotfiles.git ~/.dotfiles
-```
+1. Install dependencies
 
-2. Install dependencies
+   ```bash
+   sudo apt update
+   sudo apt install zsh vim tmux git curl ripgrep fzf icdiff
+   ```
 
-```bash
-sudo apt update
-sudo apt install zsh vim tmux git curl wget fzf
-```
+2. Clone and run setup
 
-3. Install Pure
+   ```bash
+   git clone https://github.com/wellsjo/dotfiles.git ~/.dotfiles
+   cd ~/.dotfiles
+   ./setup
+   ```
 
-```bash
-mkdir -p ~/.zsh
-git clone https://github.com/sindresorhus/pure.git "$HOME/.zsh/pure"
-```
+3. Make zsh your shell, then open a new terminal
 
-4. Install oh-my-zsh
+   ```bash
+   chsh -s "$(which zsh)"
+   ```
 
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-```
+4. Install vim plugins (`vim +PlugInstall +qall`) and tmux plugins (start tmux, press `prefix + I`).
 
-5. Run the installer
+5. Install a Nerd Font in Windows Terminal. `MonaspaceNe Nerd Font Mono` is the expected default.
 
-For the full Wells setup on WSL, use:
-
-```bash
-cd ~/.dotfiles
-./setup --full
-```
-
-Default `./setup` stays on the portable baseline and does not link `~/.zshrc` or `~/.gitconfig`.
-
-6. Install vim plugins
-
-```bash
-vim +PlugInstall +qall +silent
-```
-
-7. Install tmux plugins
-
-```bash
-mkdir -p ~/.tmux/plugins
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-~/.tmux/plugins/tpm/scripts/install_plugins.sh
-```
-
-8. Change shell to zsh
-
-```bash
-chsh -s "$(which zsh)"
-```
-
-9. Put machine-specific aliases/exports in `~/.localprofile`
-
-`~/.zshrc` sources this file automatically if it exists.
-
-10. Restart terminal and test `t`
-
-If tmux starts and there are no shell errors, the setup worked.
-
-11. Install the Nerd Font you want
-
-`MonaspaceNe Nerd Font Mono` is the expected default.
+Run `bin/doctor` to check the result. Machine-specific settings go in
+`~/.localprofile` and `~/.gitconfig.local`, as on macOS.

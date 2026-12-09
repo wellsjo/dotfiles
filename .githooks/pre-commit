@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#
+# Keeps personal info and secrets out of this repo. Enabled by ./setup
+# (git config core.hooksPath .githooks). Bypass once with `git commit --no-verify`.
+
+set -euo pipefail
+
+status=0
+
+# 1. Secrets, if gitleaks is installed (it's in the Brewfile).
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --redact --no-banner || status=1   # gitleaks >= 8.19
+  else
+    gitleaks protect --staged --redact --no-banner || status=1
+  fi
+fi
+
+# 2. Personal info: email addresses and machine-local files.
+# Allowed: git@host SSH remotes, GitHub noreply addresses, example.com.
+added="$(git diff --cached --no-color -U0 -- . ':(exclude).githooks/pre-commit' | grep '^+' | grep -v '^+++' | sed 's/^+//' || true)"
+emails="$(printf '%s\n' "$added" \
+  | grep -Eo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+  | grep -Ev '^git@|@(users\.noreply\.github\.com|example\.com|noreply\.)' || true)"
+if [[ -n "$emails" ]]; then
+  echo "pre-commit: email address in staged changes (put it in ~/.gitconfig.local or ~/.localprofile):" >&2
+  printf '  %s\n' $emails >&2
+  status=1
+fi
+
+if git diff --cached --name-only | grep -Eq '(^|/)(\.?localprofile|\.?gitconfig\.local|\.?local\.vim)$'; then
+  echo "pre-commit: machine-local file staged. These belong in your home folder, not the repo." >&2
+  status=1
+fi
+
+exit "$status"
