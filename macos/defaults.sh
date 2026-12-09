@@ -36,6 +36,11 @@ defaults write com.apple.screencapture location -string "${HOME}/Pictures/Screen
 
 # ---- Rectangle (window management) -------------------------------------------
 defaults write com.knollsoft.Rectangle launchOnLogin -bool true
+# Turn off macOS's own edge tiling so it doesn't fight Rectangle's snapping
+# (what Rectangle's "Disable in macOS" button sets).
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false
 
 # ---- Apply -------------------------------------------------------------------
 killall Finder >/dev/null 2>&1 || true
