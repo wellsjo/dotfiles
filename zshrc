@@ -116,3 +116,6 @@ unset pure_fpath fzf_dir
 # ---- Machine-local overrides (never committed) -------------------------------
 # Loaded last so it can override anything above.
 [ -f ~/.localprofile ] && source ~/.localprofile
+
+# ~/.local/bin on PATH (uv and other user-level installers put tools there)
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
