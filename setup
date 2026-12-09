@@ -258,6 +258,7 @@ cat <<'EOF'
 Remaining steps that can't be scripted:
   - vim plugins:   vim +PlugInstall +qall
   - tmux plugins:  start tmux, press prefix + I
+  - Open Rectangle once and allow it under Accessibility in System Settings
   - Set your terminal font to "MonaspaceNe Nerd Font Mono"
   - SSH key for GitHub, if this machine doesn't have one: see README.md
   - Open a new terminal to load the shell config

@@ -20,4 +20,5 @@ brew "fd"          # fast file search
 brew "shellcheck"  # lint the shell scripts in this repo
 brew "mise"        # per-project language toolchains (node, python, go, ...)
 
+cask "rectangle"                  # window snapping
 cask "font-monaspace-nerd-font"   # MonaspaceNe Nerd Font Mono

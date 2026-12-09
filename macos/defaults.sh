@@ -34,6 +34,9 @@ defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 mkdir -p "${HOME}/Pictures/Screenshots"
 defaults write com.apple.screencapture location -string "${HOME}/Pictures/Screenshots"
 
+# ---- Rectangle (window management) -------------------------------------------
+defaults write com.knollsoft.Rectangle launchOnLogin -bool true
+
 # ---- Apply -------------------------------------------------------------------
 killall Finder >/dev/null 2>&1 || true
 killall SystemUIServer >/dev/null 2>&1 || true

@@ -52,6 +52,7 @@ committed:
 
 - Install vim plugins: `vim +PlugInstall +qall`
 - Install tmux plugins: start tmux and press `prefix + I`
+- Open Rectangle once and allow it under Accessibility in System Settings
 - Set your terminal font to **MonaspaceNe Nerd Font Mono**
 - If this machine has no SSH key for GitHub:
   ```bash
