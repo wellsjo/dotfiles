@@ -25,7 +25,6 @@ plugins=(
   jsontools
   npm
   pip
-  safe-paste
   tmux
 )
 
