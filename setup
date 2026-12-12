@@ -16,11 +16,12 @@ usage() {
 Usage: ./setup [options]
 
 With no options on macOS or WSL, installs everything: Homebrew packages
-(macOS), oh-my-zsh, pure, and links zsh, git, vim and tmux config.
+(macOS), oh-my-zsh, pure, and links zsh, git, vim, tmux and Ghostty config.
 
 Options:
-  --minimal  Only link vim, tmux and the global gitignore. Nothing installed,
-             shell and git config untouched. Good for trying the setup out.
+  --minimal  Only link vim, tmux, Ghostty and the global gitignore. Nothing
+             installed, shell and git config untouched. Good for trying the
+             setup out.
              (Generic Linux always uses this.)
   --macos    Also apply macOS settings from macos/defaults.sh
   --apps     Also install GUI apps from Brewfile.apps, if it exists
@@ -230,6 +231,7 @@ symlink "${script_dir}/vimrc" "${HOME}/.vimrc"
 symlink "${script_dir}/vim" "${HOME}/.vim"
 symlink "${script_dir}/tmux/tmux.conf" "${HOME}/.tmux.conf"
 symlink "${script_dir}/gitignore_global" "${HOME}/.gitignore_global"
+symlink "${script_dir}/ghostty/config" "${HOME}/.config/ghostty/config"
 if [[ "$mode" == full ]]; then
   symlink "${script_dir}/zshrc" "${HOME}/.zshrc"
   symlink "${script_dir}/zprofile" "${HOME}/.zprofile"

@@ -1,7 +1,9 @@
 # dotfiles
 
 My macOS setup: zsh with oh-my-zsh and the [pure](https://github.com/sindresorhus/pure)
-prompt, git, vim and tmux. Also works on WSL.
+prompt, git, vim, tmux and Ghostty. Also works on WSL. Ghostty advertises
+`xterm-256color` so paste and cursor movement still work when
+`xterm-ghostty` terminfo is missing.
 
 ## Install
 
@@ -19,7 +21,7 @@ it's safe to run again.
 
 Options:
 
-- `./setup --minimal`: only vim, tmux and the global gitignore. Your shell and git config stay as they are. A good way to try it out.
+- `./setup --minimal`: only vim, tmux, Ghostty and the global gitignore. Your shell and git config stay as they are. A good way to try it out.
 - `./setup --macos`: also apply the macOS settings in [`macos/defaults.sh`](macos/defaults.sh) (fast key repeat, Finder tweaks, screenshot folder).
 - `./setup --apps`: also install GUI apps from `Brewfile.apps`, if you've made one.
 - `./setup --force`: replace existing files without asking.

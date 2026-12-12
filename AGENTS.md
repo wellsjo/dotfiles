@@ -40,6 +40,7 @@ drift**, or **change the setup**. Each is described below.
 | `gitconfig`, `gitignore_global` | Git config, no identity |
 | `vimrc`, `vim/` | Vim config. Plugins via vim-plug (`vim/autoload/plug.vim`) |
 | `tmux/tmux.conf` | tmux config. Plugins via TPM |
+| `ghostty/config` | Ghostty config, linked to `~/.config/ghostty/config` |
 | `wsl/README.md` | Extra steps for WSL |
 
 ## Task: set up a machine
@@ -48,7 +49,7 @@ drift**, or **change the setup**. Each is described below.
    - **The repo owner**: run `./setup` (add `--macos` if they want the macOS
      settings, `--apps` for GUI apps).
    - **Someone trying it out**: ask whether they want everything or just
-     part of it (vim and tmux only is `./setup --minimal`). Before linking,
+     part of it (vim, tmux and Ghostty is `./setup --minimal`). Before linking,
      look at their existing `~/.zshrc`, `~/.gitconfig` and `~/.vimrc` and tell
      them what will be replaced. Offer to move anything personal from those
      files (identity, aliases, PATH entries) into the machine-local files

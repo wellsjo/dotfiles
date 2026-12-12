@@ -38,6 +38,7 @@ check_link "$HOME/.vimrc" "$repo/vimrc"
 check_link "$HOME/.vim" "$repo/vim"
 check_link "$HOME/.tmux.conf" "$repo/tmux/tmux.conf"
 check_link "$HOME/.gitignore_global" "$repo/gitignore_global"
+check_link "$HOME/.config/ghostty/config" "$repo/ghostty/config"
 
 if [[ "$mode" == full ]]; then
   check_link "$HOME/.zshrc" "$repo/zshrc"

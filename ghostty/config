@@ -1,0 +1,4 @@
+# Advertise a terminfo entry that exists on typical remote hosts.
+# Ghostty's default xterm-ghostty breaks cursor positioning and
+# bracketed paste over SSH, su, and tmux when that terminfo is missing.
+term = xterm-256color
