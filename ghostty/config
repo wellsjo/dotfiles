@@ -2,3 +2,8 @@
 # Ghostty's default xterm-ghostty breaks cursor positioning and
 # bracketed paste over SSH, su, and tmux when that terminfo is missing.
 term = xterm-256color
+
+# Keep a block cursor. Shell integration otherwise switches the
+# prompt cursor to a bar.
+cursor-style = block
+shell-integration-features = no-cursor

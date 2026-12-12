@@ -2,8 +2,8 @@
 
 My macOS setup: zsh with oh-my-zsh and the [pure](https://github.com/sindresorhus/pure)
 prompt, git, vim, tmux and Ghostty. Also works on WSL. Ghostty advertises
-`xterm-256color` so paste and cursor movement still work when
-`xterm-ghostty` terminfo is missing.
+`xterm-256color` and keeps a block cursor, so paste and cursor movement
+still work when `xterm-ghostty` terminfo is missing.
 
 ## Install
 
