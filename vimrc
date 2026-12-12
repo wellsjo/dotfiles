@@ -7,7 +7,6 @@ set ignorecase
 filetype plugin indent on
 let t_Co=256
 let g:netrw_dirhistmax = 0
-set term=screen-256color
 set background=dark
 
 " Go back to where you left off when opening files
@@ -175,12 +174,12 @@ Plug 'tpope/vim-repeat'
 Plug 'dense-analysis/ale'
 let g:ale_fixers = {
       \   'javascript': ['prettier'],
-      \   'typescript': ['prettier', 'tslint'],
+      \   'typescript': ['prettier', 'eslint'],
       \   'json': ['prettier'],
       \   'python': ['autopep8', 'reorder-python-imports'],
       \}
 let g:ale_linters = {
-      \   'typescript': ['tslint', 'tsserver'],
+      \   'typescript': ['eslint', 'tsserver'],
       \   'javascript': ['prettier'],
       \   'go': ['go build'],
       \}
@@ -210,7 +209,7 @@ nnoremap \ :NERDTreeTabsToggle<Cr>
 nnoremap \| :NERDTreeFind<Cr>
 let NERDTreeShowHidden=0
 let NERDTreeCascadeSingleChildDir=0
-let g:NERDTreeIndicatorMapCustom = {
+let g:NERDTreeGitStatusIndicatorMapCustom = {
       \ "Modified"  : "✹",
       \ "Staged"    : "✚",
       \ "Untracked" : "✭",
@@ -252,7 +251,7 @@ let MRU_Window_Height = 15
 nnoremap mr :MRU<cr>
 
 " Git
-Plug 'tpope/vim-fugitive', { 'on': ['Gbrowse', 'Gblame'] }
+Plug 'tpope/vim-fugitive', { 'on': ['GBrowse', 'Git'] }
 
 " Show Deltas
 " Plug 'mhinz/vim-signify', { 'commit': 'd80e507' }
@@ -280,7 +279,7 @@ function SwitchToDark()
 endfunction
 command! SwitchToDark call SwitchToDark()
 
-" Color Schemes
+" Prettier
 Plug 'prettier/vim-prettier', {
       \ 'do': 'yarn install --frozen-lockfile --production',
       \ 'for': ['javascript', 'typescript', 'css', 'less', 'scss', 'json', 'graphql', 'markdown', 'vue'] }
@@ -296,16 +295,10 @@ let g:airline_theme='bubblegum'
 if !exists('g:airline_symbols')
   let g:airline_symbols = {}
 endif
-let g:airline_left_sep = '»'
 let g:airline_left_sep = ''
-let g:airline_right_sep = '«'
 let g:airline_right_sep = ''
-let g:airline_symbols.linenr = '␊'
-let g:airline_symbols.linenr = '␤'
 let g:airline_symbols.linenr = '¶'
 let g:airline_symbols.branch = '⎇'
-let g:airline_symbols.paste = 'ρ'
-let g:airline_symbols.paste = 'Þ'
 let g:airline_symbols.paste = '∥'
 let g:airline_symbols.whitespace = 'Ξ'
 
@@ -320,8 +313,11 @@ if !isdirectory(expand("~/.vim/.undo/"))
 endif
 set directory^=~/.vim/.swap//
 set undodir^=~/.vim/.undo//
+if !isdirectory(expand("~/.vim/.backup/"))
+  silent !mkdir -p ~/.vim/.backup
+endif
 set undofile
-set backupdir=/private/tmp
+set backupdir^=~/.vim/.backup//
 
 call plug#end()
 
