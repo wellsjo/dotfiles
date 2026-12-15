@@ -34,7 +34,7 @@ drift**, or **change the setup**. Each is described below.
 | `setup` | Installs dependencies and links config. `./setup --help` for options |
 | `bin/doctor` | Checks the machine against the repo |
 | `Brewfile` | CLI tools and fonts the configs depend on. Keep it to dependencies |
-| `Brewfile.apps` | Optional GUI apps (`./setup --apps`). Doesn't exist until someone wants it |
+| `Brewfile.apps` | Optional GUI apps (`./setup --apps`) |
 | `macos/defaults.sh` | macOS settings (`./setup --macos`) |
 | `zshrc`, `zprofile` | Shell config, one file for macOS and WSL (see the `case` blocks) |
 | `gitconfig`, `gitignore_global` | Git config, no identity |

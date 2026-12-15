@@ -19,6 +19,7 @@ brew "jq"          # read and edit JSON
 brew "fd"          # fast file search
 brew "shellcheck"  # lint the shell scripts in this repo
 brew "mise"        # per-project language toolchains (node, python, go, ...)
+brew "uv"          # fast Python version and virtual environment manager
 
 cask "rectangle"                  # window snapping
-cask "font-monaspace-nerd-font"   # MonaspaceNe Nerd Font Mono
+cask "font-monaspice-nerd-font"   # MonaspaceNe Nerd Font Mono

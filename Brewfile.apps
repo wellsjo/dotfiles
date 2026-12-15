@@ -1,0 +1,3 @@
+# Optional GUI apps. `./setup --apps` runs `brew bundle` on this file.
+
+cask "handy"  # offline speech-to-text (https://github.com/cjpais/Handy)
