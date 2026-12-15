@@ -117,4 +117,11 @@ unset pure_fpath fzf_dir
 [ -f ~/.localprofile ] && source ~/.localprofile
 
 # ~/.local/bin on PATH (uv and other user-level installers put tools there)
-[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+if [ -f "$HOME/.local/bin/env" ]; then
+  . "$HOME/.local/bin/env"
+elif [ -d "$HOME/.local/bin" ]; then
+  case ":${PATH}:" in
+    *:"$HOME/.local/bin":*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+  esac
+fi
