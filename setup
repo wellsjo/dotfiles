@@ -99,6 +99,31 @@ symlink() {
   echo "linked    $target -> $source"
 }
 
+# For apps (like Sol) that write config atomically and overwrite symlinks.
+copy_config() {
+  local source="$1" target="$2" backup
+
+  mkdir -p "$(dirname "$target")"
+
+  if [[ -f "$target" && ! -L "$target" && "$(<"$source")" == "$(<"$target")" ]]; then
+    echo "ok        $target"
+    return 0
+  fi
+
+  if [[ -e "$target" || -L "$target" ]]; then
+    if ! confirm_replace "$target"; then
+      echo "skipped   $target (differs; rerun with --force to replace)"
+      return 0
+    fi
+    backup="${target}.backup.$(date +%Y%m%d-%H%M%S)"
+    mv "$target" "$backup"
+    echo "backed up $target -> $backup"
+  fi
+
+  cp "$source" "$target"
+  echo "copied    $target <- $source"
+}
+
 # ---- Dependencies ------------------------------------------------------------
 
 ensure_homebrew() {
@@ -236,6 +261,7 @@ if [[ "$mode" == full ]]; then
   symlink "${script_dir}/zshrc" "${HOME}/.zshrc"
   symlink "${script_dir}/zprofile" "${HOME}/.zprofile"
   symlink "${script_dir}/gitconfig" "${HOME}/.gitconfig"
+  is_macos && copy_config "${script_dir}/sol/config.json" "${HOME}/.config/sol/config.json"
 fi
 
 step "tmux plugin manager"

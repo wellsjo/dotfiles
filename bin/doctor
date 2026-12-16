@@ -29,6 +29,17 @@ check_link() {
   fi
 }
 
+check_copied_config() {
+  local target="$1" source="$2"
+  if [[ -f "$target" && ! -L "$target" && "$(<"$source")" == "$(<"$target")" ]]; then
+    pass "$target"
+  elif [[ -e "$target" ]]; then
+    warn "$target differs from repo (Sol rewrites this file; copy back or run ./setup --force)"
+  else
+    fail "$target missing"
+  fi
+}
+
 check_cmd() {
   if command -v "$1" >/dev/null 2>&1; then pass "$1 installed"; else fail "$1 not installed${2:+ ($2)}"; fi
 }
@@ -44,6 +55,7 @@ if [[ "$mode" == full ]]; then
   check_link "$HOME/.zshrc" "$repo/zshrc"
   check_link "$HOME/.zprofile" "$repo/zprofile"
   check_link "$HOME/.gitconfig" "$repo/gitconfig"
+  [[ "$(uname -s)" == Darwin ]] && check_copied_config "$HOME/.config/sol/config.json" "$repo/sol/config.json"
 
   echo "Tools"
   if [[ "$(uname -s)" == Darwin ]]; then
