@@ -2,7 +2,7 @@
   "firstTranslationLanguage": "en",
   "secondTranslationLanguage": "de",
   "thirdTranslationLanguage": null,
-  "globalShortcut": "option",
+  "globalShortcut": "command",
   "showWindowOn": "screenWithFrontmost",
   "calendarEnabled": true,
   "showAllDayEvents": true,
