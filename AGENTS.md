@@ -41,6 +41,8 @@ drift**, or **change the setup**. Each is described below.
 | `vimrc`, `vim/` | Vim config. Plugins via vim-plug (`vim/autoload/plug.vim`) |
 | `tmux/tmux.conf` | tmux config. Plugins via TPM |
 | `ghostty/config` | Ghostty config, linked to `~/.config/ghostty/config` |
+| `mise/config.toml` | Global mise toolchains (Node LTS, etc.), linked to `~/.config/mise/config.toml` |
+| `sol/config.json` | Sol launcher config (macOS), copied to `~/.config/sol/config.json` (Sol replaces symlinks on write) |
 | `wsl/README.md` | Extra steps for WSL |
 
 ## Task: set up a machine
