@@ -55,6 +55,7 @@ if [[ "$mode" == full ]]; then
   check_link "$HOME/.zshrc" "$repo/zshrc"
   check_link "$HOME/.zprofile" "$repo/zprofile"
   check_link "$HOME/.gitconfig" "$repo/gitconfig"
+  check_link "$HOME/.config/mise/config.toml" "$repo/mise/config.toml"
   [[ "$(uname -s)" == Darwin ]] && check_copied_config "$HOME/.config/sol/config.json" "$repo/sol/config.json"
 
   echo "Tools"
@@ -78,6 +79,16 @@ if [[ "$mode" == full ]]; then
   check_cmd tmux
   check_cmd rg "ag alias"
   check_cmd git-icdiff "gd alias"
+  if command -v mise >/dev/null 2>&1; then
+    pass "mise installed"
+    if mise which node >/dev/null 2>&1; then
+      pass "node installed via mise ($(mise exec -- node -v 2>/dev/null || echo unknown))"
+    else
+      fail "node missing in mise (run: mise install)"
+    fi
+  else
+    warn "mise not installed"
+  fi
 
   echo "Personal config (machine-local)"
   if git config --file "$HOME/.gitconfig.local" user.email >/dev/null 2>&1; then

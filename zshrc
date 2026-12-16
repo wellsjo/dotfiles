@@ -90,6 +90,12 @@ git-delete-branches() {
 # Make it so that git autocomplete never makes remote calls for auto-complete
 __git_heads_remote() {}
 
+# ---- Language toolchains (mise) ----------------------------------------------
+
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
+
 # ---- Node (nvm, optional) ----------------------------------------------------
 
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"

@@ -261,6 +261,7 @@ if [[ "$mode" == full ]]; then
   symlink "${script_dir}/zshrc" "${HOME}/.zshrc"
   symlink "${script_dir}/zprofile" "${HOME}/.zprofile"
   symlink "${script_dir}/gitconfig" "${HOME}/.gitconfig"
+  symlink "${script_dir}/mise/config.toml" "${HOME}/.config/mise/config.toml"
   is_macos && copy_config "${script_dir}/sol/config.json" "${HOME}/.config/sol/config.json"
 fi
 
@@ -268,6 +269,10 @@ step "tmux plugin manager"
 install_tpm
 
 if [[ "$mode" == full ]]; then
+  if command -v mise >/dev/null 2>&1; then
+    step "mise toolchains"
+    mise install
+  fi
   setup_identity
   setup_localprofile
 fi
