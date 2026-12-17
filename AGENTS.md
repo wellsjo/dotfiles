@@ -36,7 +36,7 @@ drift**, or **change the setup**. Each is described below.
 | `Brewfile` | CLI tools and fonts the configs depend on. Keep it to dependencies |
 | `Brewfile.apps` | Optional GUI apps (`./setup --apps`) |
 | `macos/defaults.sh` | macOS settings (`./setup --macos`) |
-| `zshrc`, `zprofile` | Shell config, one file for macOS and WSL (see the `case` blocks) |
+| `zshenv`, `zshrc`, `zprofile` | Shell config, one set of files for macOS and WSL (see the `case` blocks) |
 | `gitconfig`, `gitignore_global` | Git config, no identity |
 | `vimrc`, `vim/` | Vim config. Plugins via vim-plug (`vim/autoload/plug.vim`) |
 | `tmux/tmux.conf` | tmux config. Plugins via TPM |

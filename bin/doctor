@@ -52,6 +52,7 @@ check_link "$HOME/.gitignore_global" "$repo/gitignore_global"
 check_link "$HOME/.config/ghostty/config" "$repo/ghostty/config"
 
 if [[ "$mode" == full ]]; then
+  check_link "$HOME/.zshenv" "$repo/zshenv"
   check_link "$HOME/.zshrc" "$repo/zshrc"
   check_link "$HOME/.zprofile" "$repo/zprofile"
   check_link "$HOME/.gitconfig" "$repo/gitconfig"

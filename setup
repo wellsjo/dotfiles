@@ -258,6 +258,7 @@ symlink "${script_dir}/tmux/tmux.conf" "${HOME}/.tmux.conf"
 symlink "${script_dir}/gitignore_global" "${HOME}/.gitignore_global"
 symlink "${script_dir}/ghostty/config" "${HOME}/.config/ghostty/config"
 if [[ "$mode" == full ]]; then
+  symlink "${script_dir}/zshenv" "${HOME}/.zshenv"
   symlink "${script_dir}/zshrc" "${HOME}/.zshrc"
   symlink "${script_dir}/zprofile" "${HOME}/.zprofile"
   symlink "${script_dir}/gitconfig" "${HOME}/.gitconfig"
