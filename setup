@@ -263,6 +263,9 @@ if [[ "$mode" == full ]]; then
   symlink "${script_dir}/zprofile" "${HOME}/.zprofile"
   symlink "${script_dir}/gitconfig" "${HOME}/.gitconfig"
   symlink "${script_dir}/mise/config.toml" "${HOME}/.config/mise/config.toml"
+  symlink "${script_dir}/agents/AGENTS.md" "${HOME}/.claude/CLAUDE.md"
+  symlink "${script_dir}/agents/AGENTS.md" "${HOME}/.codex/AGENTS.md"
+  symlink "${script_dir}/agents/AGENTS.md" "${HOME}/.gemini/config/GEMINI.md"
   is_macos && copy_config "${script_dir}/sol/config.json" "${HOME}/.config/sol/config.json"
 fi
 

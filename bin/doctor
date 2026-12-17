@@ -57,6 +57,9 @@ if [[ "$mode" == full ]]; then
   check_link "$HOME/.zprofile" "$repo/zprofile"
   check_link "$HOME/.gitconfig" "$repo/gitconfig"
   check_link "$HOME/.config/mise/config.toml" "$repo/mise/config.toml"
+  check_link "$HOME/.claude/CLAUDE.md" "$repo/agents/AGENTS.md"
+  check_link "$HOME/.codex/AGENTS.md" "$repo/agents/AGENTS.md"
+  check_link "$HOME/.gemini/config/GEMINI.md" "$repo/agents/AGENTS.md"
   [[ "$(uname -s)" == Darwin ]] && check_copied_config "$HOME/.config/sol/config.json" "$repo/sol/config.json"
 
   echo "Tools"

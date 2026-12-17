@@ -42,6 +42,7 @@ drift**, or **change the setup**. Each is described below.
 | `tmux/tmux.conf` | tmux config. Plugins via TPM |
 | `ghostty/config` | Ghostty config, linked to `~/.config/ghostty/config` |
 | `mise/config.toml` | Global mise toolchains (Node LTS, etc.), linked to `~/.config/mise/config.toml` |
+| `agents/AGENTS.md` | Global AI agent instructions, linked to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/config/GEMINI.md` |
 | `sol/config.json` | Sol launcher config (macOS), copied to `~/.config/sol/config.json` (Sol replaces symlinks on write) |
 | `wsl/README.md` | Extra steps for WSL |
 
