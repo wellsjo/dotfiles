@@ -23,8 +23,19 @@
   "showInAppBrowserBookMarks": true,
   "hasDismissedGettingStarted": false,
   "hyperKeyEnabled": false,
-  "customItems": [],
+  "customItems": [
+    {
+      "id": "custom-terminal-ghostty",
+      "name": "Terminal",
+      "subName": "Ghostty",
+      "type": "CUSTOM",
+      "url": "/Applications/Ghostty.app/",
+      "isApplescript": true,
+      "text": "tell application \"Ghostty\" to activate"
+    }
+  ],
   "disabledItemIds": [
+    "file:///System/Applications/Utilities/Terminal.app/",
     "resize_fullscreen",
     "resize_right_half",
     "resize_left_half",
