@@ -10,6 +10,7 @@ config files symlink here.
 - Use the command line, not a browser. For GitHub, use `gh`.
 - Don't ask me to sign in to things in a browser pane.
 - Check what is actually installed with `command -v <tool>` rather than assuming.
+- Never offer, ask about, or turn on Auto-fix (the app's PR CI watcher).
 
 ## Local environment & dotfiles
 
